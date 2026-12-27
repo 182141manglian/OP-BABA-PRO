@@ -1,0 +1,8 @@
+{
+  "appId": "com.opbaba.pro",
+  "appName": "OP Baba Pro",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true
+  }
+}

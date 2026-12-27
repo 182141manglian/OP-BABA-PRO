@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>OP BABA — PRO EDITION</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --bg-card: #111827;
+    --bg-input: #0f172a;
+    --bg-console: #050a14;
+    --border: #1e293b;
+    --border-bright: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #22c55e;
+    --accent-dark: #15803d;
+    --accent-bg: rgba(34, 197, 94, 0.14);
+    --amber: #f59e0b;
+    --sky: #38bdf8;
+    --red: #ef4444;
+    --shadow: 0 4px 16px rgba(0,0,0,0.4);
+  }
+  body.day-mode {
+    --bg: #f1f5f9;
+    --bg-card: #ffffff;
+    --bg-input: #f8fafc;
+    --bg-console: #0f172a;
+    --border: #cbd5e1;
+    --border-bright: #94a3b8;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #15803d;
+    --accent-dark: #166534;
+    --accent-bg: rgba(21, 128, 61, 0.12);
+    --amber: #b45309;
+    --sky: #0284c7;
+    --red: #dc2626;
+    --shadow: 0 2px 10px rgba(15,23,42,0.08);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg); color: var(--text);
+    padding-bottom: 30px;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--bg-card); border-bottom: 1px solid var(--border);
+    padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    box-shadow: var(--shadow);
+  }
+  .brand h1 { margin: 0; font-size: 16px; color: var(--accent); letter-spacing: 0.4px; }
+  .brand .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .top-actions { display: flex; gap: 6px; }
+  .pill-btn {
+    background: var(--bg-input); color: var(--text);
+    border: 1px solid var(--border-bright); border-radius: 20px;
+    padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .pill-btn.lock { border-color: rgba(239,68,68,0.5); color: #fca5a5; }
+  body.day-mode .pill-btn.lock { color: #dc2626; }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 12px; }
+  .sec-title {
+    font-size: 11px; font-weight: 700; letter-spacing: 1px;
+    color: var(--amber); margin: 12px 2px 8px; text-transform: uppercase;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .menu-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px; cursor: pointer;
+    box-shadow: var(--shadow); transition: transform 0.12s, border-color 0.12s;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .menu-card:active { transform: scale(0.98); border-color: var(--accent); }
+  .menu-icon {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: var(--accent-bg); display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .menu-title { font-size: 13.5px; font-weight: 700; color: var(--text); }
+  .menu-desc { font-size: 11px; color: var(--muted); line-height: 1.35; }
+  .module-view { display: none; }
+  .module-view.active { display: block; }
+  .back-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .back-btn {
+    background: var(--bg-card); color: var(--accent);
+    border: 1px solid var(--accent); border-radius: 8px;
+    padding: 7px 12px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .mod-heading { font-size: 15px; font-weight: 800; color: var(--text); }
+  .sub-tabs {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
+    background: var(--bg-card); padding: 6px; border-radius: 10px;
+    border: 1px solid var(--border); margin-bottom: 12px;
+  }
+  .sub-tabs.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .sub-btn {
+    background: transparent; color: var(--muted); border: none;
+    border-radius: 7px; padding: 8px 6px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .sub-btn.active { background: var(--accent); color: #fff; }
+  .sub-pane { display: none; }
+  .sub-pane.active { display: block; }
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow);
+  }
+  .card-title {
+    font-size: 13px; font-weight: 800; color: var(--accent);
+    text-transform: uppercase; letter-spacing: 0.4px; margin: 0 0 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .ex-btn {
+    background: var(--bg-input); color: var(--sky); border: 1px solid var(--border-bright);
+    border-radius: 6px; padding: 4px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .lbl-sec { font-size: 11px; font-weight: 700; color: var(--sky); margin: 10px 0 4px; text-transform: uppercase; }
+  label { display: block; font-size: 11.5px; color: var(--muted); margin-top: 8px; font-weight: 600; }
+  input, select, textarea {
+    width: 100%; padding: 9px 10px; margin-top: 4px;
+    background: var(--bg-input); color: var(--text);
+    border: 1px solid var(--border-bright); border-radius: 8px;
+    font-size: 14px; font-family: inherit;
+  }
+  textarea { min-height: 70px; resize: vertical; }
+  .row { display: flex; gap: 8px; }
+  .row > div { flex: 1; }
+  .btn {
+    width: 100%; margin-top: 12px; padding: 11px;
+    background: var(--accent); color: #fff; border: none; border-radius: 8px;
+    font-size: 14px; font-weight: 800; cursor: pointer;
+  }
+  .btn.sec { background: var(--bg-input); color: var(--text); border: 1px solid var(--border-bright); }
+  .btn.amber { background: #d97706; color: #fff; }
+  .btn.red { background: #dc2626; color: #fff; }
+  .order-banner {
+    margin-top: 12px; padding: 12px; text-align: center;
+    background: var(--accent-bg); border: 1.5px solid var(--accent);
+    border-radius: 10px;
+  }
+  .order-banner .lbl { font-size: 10.5px; font-weight: 800; color: var(--accent); letter-spacing: 0.7px; }
+  .order-banner .val { font-size: 18px; font-weight: 900; color: var(--text); margin-top: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .console {
+    margin-top: 10px; padding: 12px;
+    background: var(--bg-console); color: #e2e8f0;
+    border: 1px solid #1e293b; border-radius: 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px; line-height: 1.55; white-space: pre-wrap;
+  }
+  .console .chdr { color: #22c55e; font-weight: 800; margin-bottom: 6px; display: block; }
+  .lcd {
+    background: #020617; border: 2px solid #1e293b; border-radius: 12px;
+    padding: 18px 10px; text-align: center; margin: 10px 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 40px; font-weight: 900; color: #22c55e; letter-spacing: 2px;
+  }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 11.5px; }
+  th, td { border: 1px solid var(--border-bright); padding: 6px 4px; text-align: center; }
+  th { background: var(--bg-input); color: var(--amber); font-weight: 700; }
+  td:first-child { text-align: left; font-weight: 700; }
+  .chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+  .chip {
+    background: var(--bg-input); border: 1px solid var(--border-bright);
+    border-radius: 8px; padding: 8px 4px; text-align: center;
+  }
+  .chip .k { font-size: 11px; color: var(--muted); }
+  .chip .v { font-size: 14px; font-weight: 800; color: var(--accent); margin-top: 2px; }
+  .svg-box {
+    background: #050a14; border: 1px solid #1e293b; border-radius: 10px;
+    padding: 8px; margin-top: 10px; text-align: center;
+  }
+  .svg-box svg { width: 100%; height: auto; max-height: 220px; }
+  #pinOverlay {
+    position: fixed; inset: 0; z-index: 999;
+    background: #060b16; color: #f8fafc;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .pin-box {
+    width: 100%; max-width: 340px; background: #111827;
+    border: 1px solid #334155; border-radius: 16px; padding: 22px; text-align: center;
+  }
+  .pin-box h2 { margin: 0; color: #22c55e; font-size: 20px; }
+  .pin-box p { font-size: 12px; color: #94a3b8; margin: 6px 0 14px; }
+  .pin-input {
+    text-align: center; font-size: 24px; letter-spacing: 8px; font-weight: 800;
+    background: #0b1120; color: #fff; border: 1.5px solid #22c55e;
+  }
+  .pin-err { color: #f87171; font-size: 12px; margin-top: 8px; min-height: 16px; }
+  .list-item {
+    background: var(--bg-input); border: 1px solid var(--border-bright);
+    border-radius: 8px; padding: 10px; margin-top: 8px;
+  }
+  .list-item-hdr { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .badge { font-size: 10px; padding: 2px 6px; border-radius: 4px; background: var(--accent-bg); color: var(--accent); font-weight: 700; }
+  .mini-actions { display: flex; gap: 6px; margin-top: 8px; }
+  .mini-btn { flex: 1; padding: 6px; font-size: 11.5px; font-weight: 700; border-radius: 6px; border: 1px solid var(--border-bright); background: var(--bg-card); color: var(--text); cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div id="pinOverlay">
+  <div class="pin-box">
+    <h2>🛡️ OP BABA — PRO</h2>
+    <p>100% Offline Tactical Suite • Enter PIN to Unlock<br><span style="color:#64748b">(Default PIN: 1234)</span></p>
+    <input type="password" id="pinField" class="pin-input" inputmode="numeric" maxlength="6" placeholder="••••">
+    <div id="pinErr" class="pin-err"></div>
+    <button class="btn" onclick="unlockApp()">UNLOCK APP</button>
+  </div>
+</div>
+
+<div class="topbar">
+  <div class="brand">
+    <h1>OP BABA — PRO EDITION</h1>
+    <div class="sub">🛡️ 100% Offline • Artillery Suite</div>
+  </div>
+  <div class="top-actions">
+    <button class="pill-btn" onclick="toggleTheme()">☀️ Day/Night</button>
+    <button class="pill-btn lock" onclick="lockApp()">🔒 Lock</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div id="mainMenu">
+    <div class="sec-title">Section 1: Core Pro Edition Modules</div>
+    <div class="grid-2">
+      <div class="menu-card" onclick="openMod('mod_fse')">
+        <div class="menu-icon">🎯</div>
+        <div class="menu-title">1. FSE &amp; OTBT</div>
+        <div class="menu-desc">Oscar 360°, ARE Data, ADD OSCAR &amp; OTBT Shoot</div>
+      </div>
+      <div class="menu-card" onclick="openMod('mod_sw')">
+        <div class="menu-icon">⏱️</div>
+        <div class="menu-title">2. Stopwatch Shoot</div>
+        <div class="menu-desc">Live LCD, 1-Tap Send, Mode A/B Flash-to-Bang</div>
+      </div>
+      <div class="menu-card" onclick="openMod('mod_apex')">
+        <div class="menu-icon">📐</div>
+        <div class="menu-title">3. Apex &amp; Zone</div>
+        <div class="menu-desc">Fig 16 Zone Seen, SVG Diagram &amp; Clock LOF</div>
+      </div>
+      <div class="menu-card" onclick="openMod('mod_smoke')">
+        <div class="menu-icon">💨</div>
+        <div class="menu-title">4. Smoke Screen</div>
+        <div class="menu-desc">Para 31 9-Step Ammo, POO &amp; Smoke Box SVG</div>
+      </div>
+      <div class="menu-card" onclick="openMod('mod_ot')">
+        <div class="menu-icon">📏</div>
+        <div class="menu-title">5. OT Factor &amp; Lane</div>
+        <div class="menu-desc">Angle Chips, Opposite Order &amp; Large Apex Lane</div>
+      </div>
+      <div class="menu-card" onclick="openMod('mod_conv')">
+        <div class="menu-icon">🔄</div>
+        <div class="menu-title">6. Converter</div>
+        <div class="menu-desc">Temp, Length/Speed, Mils/Deg &amp; GR Shift</div>
+      </div>
+    </div>
+
+    <div class="sec-title">Section 2: New Shoot &amp; Tactical Updates</div>
+    <div class="grid-2">
+      <div class="menu-card" onclick="openMod('mod_lnr')">
+        <div class="menu-icon">📏</div>
+        <div class="menu-title">7. Linear &amp; False BG</div>
+        <div class="menu-desc">Clock Ray BG, Length, Mtn False BG &amp; Min FUs</div>
+      </div>
+      <div class="menu-card" onclick="openMod('mod_ill')">
+        <div class="menu-icon">✨</div>
+        <div class="menu-title">8. ILL Shoot</div>
+        <div class="menu-desc">HOB Corrn (25m), Linear/Triangle &amp; Star Data</div>
+      </div>
+      <div class="menu-card" onclick="openMod('mod_blob')">
+        <div class="menu-icon">📋</div>
+        <div class="menu-title">9. Blobstick Rules</div>
+        <div class="menu-desc">User Custom Rules (Add / Edit / Search / Backup)</div>
+      </div>
+      <div class="menu-card" onclick="openMod('mod_pdf')">
+        <div class="menu-icon">📄</div>
+        <div class="menu-title">10. PDF Vault</div>
+        <div class="menu-desc">All Shoot Appreciation PDFs (100% Offline)</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <div class="card-title"><span>🔐 Security Settings (Offline PIN)</span></div>
+      <div class="row">
+        <div><input type="password" id="newPin" inputmode="numeric" maxlength="6" placeholder="New 4-6 digit PIN"></div>
+        <div style="flex:0 0 110px;"><button class="btn" style="margin-top:4px;padding:9px;" onclick="changePin()">Save PIN</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULE 1: FSE & OTBT -->
+  <div id="mod_fse" class="module-view">
+    <div class="back-bar">
+      <button class="back-btn" onclick="goHome()">← Main Menu</button>
+      <div class="mod-heading">1. FSE &amp; OTBT</div>
+    </div>
+    <div class="sub-tabs">
+      <button class="sub-btn active" onclick="openSub('mod_fse','fse_oscar',this)">1A. Oscar 360°</button>
+      <button class="sub-btn" onclick="openSub('mod_fse','fse_are',this)">1B. ARE Data</button>
+      <button class="sub-btn" onclick="openSub('mod_fse','fse_add',this)">1C. ADD OSCAR</button>
+      <button class="sub-btn" onclick="openSub('mod_fse','fse_otbt',this)">1D. OTBT Shoot</button>
+    </div>
+
+    <div id="fse_oscar" class="sub-pane active card">
+      <div class="card-title"><span>OSCAR 360° (EASTING / NORTHING)</span><button class="ex-btn" onclick="loadExOscar()">Load Example</button></div>
+      <div class="lbl-sec">Target Coordinates</div>
+      <div class="row">
+        <div><label>TGT Easting</label><input type="number" id="o_te" value="89778" oninput="calcOscar()"></div>
+        <div><label>TGT Northing</label><input type="number" id="o_tn" value="21475" oninput="calcOscar()"></div>
+        <div><label>TGT Height (m)</label><input type="number" id="o_th" value="686" oninput="calcOscar()"></div>
+      </div>
+      <div class="lbl-sec">Round 1 (Observed E, N)</div>
+      <div class="row">
+        <div><label>Rd 1 Easting</label><input type="number" id="o_r1e" value="90281" oninput="calcOscar()"></div>
+        <div><label>Rd 1 Northing</label><input type="number" id="o_r1n" value="21081" oninput="calcOscar()"></div>
+      </div>
+      <div class="lbl-sec">Round 2 (Optional — Auto-Means if Entered)</div>
+      <div class="row">
+        <div><label>Rd 2 Easting</label><input type="number" id="o_r2e" value="90401" oninput="calcOscar()"></div>
+        <div><label>Rd 2 Northing</label><input type="number" id="o_r2n" value="21160" oninput="calcOscar()"></div>
+      </div>
+      <div class="order-banner">
+        <div class="lbl">FINAL FIRE ORDER (OSCAR 360°)</div>
+        <div class="val" id="o_order">—</div>
+      </div>
+      <div class="console" id="o_log"></div>
+    </div>
+
+    <div id="fse_are" class="sub-pane card">
+      <div class="card-title"><span>ARE DATA (POLAR FROM OP)</span><button class="ex-btn" onclick="loadExAre()">Load Example</button></div>
+      <div class="row">
+        <div><label>OP Easting (m)</label><input type="number" id="a_oe" value="50000" oninput="calcAre()"></div>
+        <div><label>OP Northing (m)</label><input type="number" id="a_on" value="20000" oninput="calcAre()"></div>
+      </div>
+      <div class="row">
+        <div><label>OT Bearing (°)</label><input type="number" id="a_bg" value="45" step="0.1" oninput="calcAre()"></div>
+        <div><label>OT Distance (m)</label><input type="number" id="a_dist" value="2000" oninput="calcAre()"></div>
+      </div>
+      <div class="row">
+        <div><label>OP Height (m)</label><input type="number" id="a_oh" value="500" oninput="calcAre()"></div>
+        <div><label>Angle of Sight (°)</label><input type="number" id="a_aos" value="2" step="0.1" oninput="calcAre()"></div>
+      </div>
+      <div class="order-banner">
+        <div class="lbl">COMPUTED TARGET GR &amp; ALTITUDE</div>
+        <div class="val" id="a_order">—</div>
+      </div>
+      <div class="console" id="a_log"></div>
+    </div>
+
+    <div id="fse_add" class="sub-pane card">
+      <div class="card-title"><span>ADD OSCAR (SHIFT FROM KNOWN PT)</span></div>
+      <div class="row">
+        <div><label>Known Pt Easting</label><input type="number" id="ad_ke" value="89000" oninput="calcAddOscar()"></div>
+        <div><label>Known Pt Northing</label><input type="number" id="ad_kn" value="21000" oninput="calcAddOscar()"></div>
+      </div>
+      <div class="row">
+        <div><label>OT Bearing (°)</label><input type="number" id="ad_bg" value="60" step="0.1" oninput="calcAddOscar()"></div>
+        <div><label>Add (+) / Drop (-) m</label><input type="number" id="ad_rg" value="300" oninput="calcAddOscar()"></div>
+      </div>
+      <div class="row">
+        <div><label>Right (+) / Left (-) m</label><input type="number" id="ad_lat" value="-150" oninput="calcAddOscar()"></div>
+        <div><label>Up (+) / Down (-) m</label><input type="number" id="ad_ht" value="20" oninput="calcAddOscar()"></div>
+      </div>
+      <div class="order-banner">
+        <div class="lbl">SHIFTED TARGET GR</div>
+        <div class="val" id="ad_order">—</div>
+      </div>
+      <div class="console" id="ad_log"></div>
+    </div>
+
+    <div id="fse_otbt" class="sub-pane card">
+      <div class="card-title"><span>OTBT SHOOT (OT &amp; BT DATA)</span></div>
+      <div class="row">
+        <div><label>Gun Easting</label><input type="number" id="ob_ge" value="501500" oninput="calcOtbt()"></div>
+        <div><label>Gun Northing</label><input type="number" id="ob_gn" value="199000" oninput="calcOtbt()"></div>
+      </div>
+      <div class="row">
+        <div><label>OP Easting</label><input type="number" id="ob_oe" value="500000" oninput="calcOtbt()"></div>
+        <div><label>OP Northing</label><input type="number" id="ob_on" value="202000" oninput="calcOtbt()"></div>
+      </div>
+      <div class="row">
+        <div><label>TGT Easting</label><input type="number" id="ob_te" value="503000" oninput="calcOtbt()"></div>
+        <div><label>TGT Northing</label><input type="number" id="ob_tn" value="202000" oninput="calcOtbt()"></div>
+      </div>
+      <div class="order-banner">
+        <div class="lbl">GT &amp; OT BEARING / DISTANCE</div>
+        <div class="val" id="ob_order">—</div>
+      </div>
+      <div class="console" id="ob_log"></div>
+    </div>
+  </div>
+
+  <!-- MODULE 2: STOPWATCH SHOOT -->
+  <div id="mod_sw" class="module-view">
+    <div class="back-bar">
+      <button class="back-btn" onclick="goHome()">← Main Menu</button>
+      <div class="mod-heading">2. Stopwatch Shoot</div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>LIVE DIGITAL STOPWATCH</span><span class="badge">1-Tap Send to Obs / Rd</span></div>
+      <div class="lcd" id="swDisplay">00.00 s</div>
+      <div class="row">
+        <div><button class="btn" id="swStartBtn" onclick="swToggle()">START</button></div>
+        <div><button class="btn red" onclick="swReset()">RESET</button></div>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <div><button class="btn sec" style="margin-top:0" onclick="swSend('sw_o1')">→ Obs 1</button></div>
+        <div><button class="btn sec" style="margin-top:0" onclick="swSend('sw_o2')">→ Obs 2</button></div>
+      </div>
+      <div class="row" style="margin-top:6px;">
+        <div><button class="btn sec" style="margin-top:0" onclick="swSend('sw_o3')">→ Obs 3</button></div>
+        <div><button class="btn amber" style="margin-top:0" onclick="swSend('sw_r1')">→ Ranging Rd</button></div>
+      </div>
+    </div>
+
+    <div class="sub-tabs">
+      <button class="sub-btn active" onclick="openSub('mod_sw','sw_modeA',this)">Mode A: Predicted Time</button>
+      <button class="sub-btn" onclick="openSub('mod_sw','sw_modeB',this)">Mode B: Target Acquisition</button>
+    </div>
+
+    <div id="sw_modeA" class="sub-pane active card">
+      <div class="card-title"><span>STOPWATCH CORRECTION (PREDICTED TIME)</span><button class="ex-btn" onclick="loadExSw()">Load Example</button></div>
+      <div class="row">
+        <div><label>Current Temp (°C)</label><input type="number" id="sw_temp" value="30" oninput="calcSwA()"></div>
+        <div><label>Known OT Distance (m)</label><input type="number" id="sw_dist" value="2700" oninput="calcSwA()"></div>
+      </div>
+      <div class="lbl-sec">Observed Flash-to-Bang Times (sec)</div>
+      <div class="row">
+        <div><label>Obs 1 (sec)</label><input type="number" id="sw_o1" value="8.8" step="0.01" oninput="calcSwA()"></div>
+        <div><label>Obs 2 (sec)</label><input type="number" id="sw_o2" value="9.0" step="0.01" oninput="calcSwA()"></div>
+        <div><label>Obs 3 (sec)</label><input type="number" id="sw_o3" value="8.9" step="0.01" oninput="calcSwA()"></div>
+      </div>
+      <div class="lbl-sec">Optional Lateral Deviation (via OT Factor)</div>
+      <div class="row">
+        <div>
+          <label>Obsn Direction</label>
+          <select id="sw_dir" onchange="calcSwA()">
+            <option value="on">On Line</option>
+            <option value="R">Right (R)</option>
+            <option value="L">Left (L)</option>
+          </select>
+        </div>
+        <div><label>Dev Deg (°)</label><input type="number" id="sw_dd" value="0" oninput="calcSwA()"></div>
+        <div><label>Dev Min (')</label><input type="number" id="sw_dm" value="0" oninput="calcSwA()"></div>
+      </div>
+      <div class="order-banner">
+        <div class="lbl">FINAL FIRE ORDER (STOPWATCH WORKOUT)</div>
+        <div class="val" id="sw_orderA">—</div>
+      </div>
+      <div class="console" id="sw_logA"></div>
+    </div>
+
+    <div id="sw_modeB" class="sub-pane card">
+      <div class="card-title"><span>MODE B: TARGET ACQUISITION</span></div>
+      <div class="row">
+        <div><label>Current Temp (°C)</label><input type="number" id="swb_temp" value="30" oninput="calcSwB()"></div>
+        <div><label>Ranging Rd Time (sec)</label><input type="number" id="sw_r1" value="7.5" step="0.01" oninput="calcSwB()"></div>
+      </div>
+      <div class="row">
+        <div><label>Target Flash Time (sec)</label><input type="number" id="swb_tgt" value="8.6" step="0.01" oninput="calcSwB()"></div>
+        <div><label>Reaction Lag (-s)</label><input type="number" id="swb_lag" value="0.1" step="0.05" oninput="calcSwB()"></div>
+      </div>
+      <div class="order-banner">
+        <div class="lbl">ACQUIRED RANGE &amp; CORRECTION</div>
+        <div class="val" id="sw_orderB">—</div>
+      </div>
+      <div class="console" id="sw_logB"></div>
+    </div>
+  </div>
+
+  <!-- MODULE 3: APEX & ZONE -->
+  <div id="mod_apex" class="module-view">
+    <div class="back-bar">
+      <button class="back-btn" onclick="goHome()">← Main Menu</button>
+      <div class="mod-heading">3. Apex &amp; Zone</div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>APEX ANGLE, ZONE SEEN &amp; LINE OF FIRE</span><button class="ex-btn" onclick="loadExApex()">Load Example</button></div>
+      <div class="sub-tabs cols-3">
+        <button class="sub-btn" onclick="setApexMode('dir',this)">Direct Angle</button>
+        <button class="sub-btn" onclick="setApexMode('bg',this)">OT &amp; GT Bg</button>
+        <button class="sub-btn active" onclick="setApexMode('gr',this)">OP/TGT/Gun GR</button>
+      </div>
+      <div id="ap_dir_box" style="display:none;">
+        <label>Direct Apex Angle (°)</label>
+        <input type="number" id="ap_direct" value="63.4" step="0.1" oninput="calcApex()">
+      </div>
+      <div id="ap_bg_box" style="display:none;">
+        <div class="row">
+          <div><label>OT Bearing (°)</label><input type="number" id="ap_otbg" value="90" step="0.1" oninput="calcApex()"></div>
+          <div><label>GT Bearing (°)</label><input type="number" id="ap_gtbg" value="26.6" step="0.1" oninput="calcApex()"></div>
+        </div>
+      </div>
+      <div id="ap_gr_box">
+        <div class="row">
+          <div><label>OP Easting</label><input type="number" id="ap_oe" value="500000" oninput="calcApex()"></div>
+          <div><label>OP Northing</label><input type="number" id="ap_on" value="202000" oninput="calcApex()"></div>
+        </div>
+        <div class="row">
+          <div><label>Gun Easting</label><input type="number" id="ap_ge" value="501500" oninput="calcApex()"></div>
+          <div><label>Gun Northing</label><input type="number" id="ap_gn" value="199000" oninput="calcApex()"></div>
+        </div>
+        <div class="row">
+          <div><label>TGT Easting</label><input type="number" id="ap_te" value="503000" oninput="calcApex()"></div>
+          <div><label>TGT Northing</label><input type="number" id="ap_tn" value="202000" oninput="calcApex()"></div>
+        </div>
+      </div>
+      <div class="row">
+        <div><label>50% Length Zone (m)</label><input type="number" id="ap_z50" value="50" oninput="calcApex()"></div>
+        <div><label>OT Distance (m)</label><input type="number" id="ap_otd" value="1500" oninput="calcApex()"></div>
+      </div>
+      <div class="svg-box"><svg id="apexSvg" viewBox="0 0 320 180"></svg></div>
+      <div class="console" id="ap_log"></div>
+    </div>
+  </div>
+
+  <!-- MODULE 4: SMOKE SCREEN -->
+  <div id="mod_smoke" class="module-view">
+    <div class="back-bar">
+      <button class="back-btn" onclick="goHome()">← Main Menu</button>
+      <div class="mod-heading">4. Smoke Screen</div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>SMOKE SCREEN &amp; BOX PANEL (PARA 31)</span></div>
+      <label>Equipment / Smoke Ammunition</label>
+      <select id="sm_eq" onchange="calcSmoke()">
+        <option value="105be">105 mm IFG (BE Smoke) — OA 75m | AC 300m | OB 250m</option>
+        <option value="105wp">105 mm IFG (WP Smoke) — OA 60m | AC 250m | OB 200m</option>
+        <option value="130be">130 mm M-46 (BE Smoke) — OA 90m | AC 350m | OB 300m</option>
+        <option value="155be">155 mm (BE Smoke) — OA 100m | AC 400m | OB 350m</option>
+      </select>
+      <div class="row">
+        <div>
+          <label>Weather (Table XXX)</label>
+          <select id="sm_wx" onchange="calcSmoke()">
+            <option value="1.0">Overcast</option>
+            <option value="0.85">Clear / Sunny</option>
+            <option value="1.15">Dull / Cool</option>
+          </select>
+        </div>
+        <div>
+          <label>Wind Speed (ft/s)</label>
+          <select id="sm_ws" onchange="calcSmoke()">
+            <option value="10">10 ft/s</option>
+            <option value="15" selected>15 ft/s</option>
+            <option value="20">20 ft/s</option>
+            <option value="25">25 ft/s</option>
+          </select>
+        </div>
+        <div><label>ROF (RPM)</label><input type="number" id="sm_rof" value="2" oninput="calcSmoke()"></div>
+      </div>
+      <div class="row">
+        <div><label>Screen Length (m)</label><input type="number" id="sm_len" value="600" oninput="calcSmoke()"></div>
+        <div><label>Wind Angle (0°–90°)</label><input type="number" id="sm_ang" value="10" min="0" max="90" oninput="calcSmoke()"></div>
+      </div>
+      <div class="row">
+        <div><label>Duration (min)</label><input type="number" id="sm_dur" value="8" oninput="calcSmoke()"></div>
+        <div><label>Build-up (min)</label><input type="number" id="sm_bup" value="1" oninput="calcSmoke()"></div>
+      </div>
+      <div class="row">
+        <div><label>Burning (min)</label><input type="number" id="sm_brn" value="1" step="0.5" oninput="calcSmoke()"></div>
+        <div><label>Build-up Rds</label><input type="number" id="sm_brds" value="2" oninput="calcSmoke()"></div>
+      </div>
+      <div class="svg-box"><svg id="smokeSvg" viewBox="0 0 320 175"></svg></div>
+      <div class="console" id="sm_log"></div>
+    </div>
+  </div>
+
+  <!-- MODULE 5: OT FACTOR & LANE -->
+  <div id="mod_ot" class="module-view">
+    <div class="back-bar">
+      <button class="back-btn" onclick="goHome()">← Main Menu</button>
+      <div class="mod-heading">5. OT Factor &amp; Lane</div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>OT FACTOR &amp; LATERAL CORRECTION</span></div>
+      <label>OT Distance (m)</label>
+      <input type="number" id="ot_dist" value="2000" oninput="calcOT()">
+      <div class="chips" id="ot_chips"></div>
+      <div class="lbl-sec">Observer Lateral Correction</div>
+      <div class="row">
+        <div>
+          <label>Obsn Side</label>
+          <select id="ot_side" onchange="calcOT()">
+            <option value="R">Right (R)</option>
+            <option value="L">Left (L)</option>
+          </select>
+        </div>
+        <div><label>Degrees (°)</label><input type="number" id="ot_deg" value="1" oninput="calcOT()"></div>
+        <div><label>Minutes (')</label><input type="number" id="ot_min" value="30" oninput="calcOT()"></div>
+      </div>
+      <div class="order-banner">
+        <div class="lbl">OPPOSITE CORRECTION ORDER</div>
+        <div class="val" id="ot_order">—</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>OT LANE CALCULATOR (APEX 26°–90°)</span><span class="badge" id="otl_badge">Large Apex</span></div>
+      <div class="row">
+        <div><label>Apex Angle (°)</label><input type="number" id="otl_ap" value="38" oninput="calcOTLane()"></div>
+        <div><label>50% Zone (m)</label><input type="number" id="otl_z" value="50" oninput="calcOTLane()"></div>
+        <div><label>OT Dist (m)</label><input type="number" id="otl_d" value="1500" oninput="calcOTLane()"></div>
+      </div>
+      <div class="console" id="otl_log"></div>
+    </div>
+  </div>
+
+  <!-- MODULE 6: CONVERTER -->
+  <div id="mod_conv" class="module-view">
+    <div class="back-bar">
+      <button class="back-btn" onclick="goHome()">← Main Menu</button>
+      <div class="mod-heading">6. Converter</div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>TEMPERATURE CONVERTER</span><span class="badge">°C / °F / K / Ra / Re</span></div>
+      <div class="row">
+        <div><label>Value</label><input type="number" id="cv_tv" value="30" oninput="calcTemp()"></div>
+        <div>
+          <label>From Unit</label>
+          <select id="cv_tu" onchange="calcTemp()">
+            <option value="C">Celsius (°C)</option>
+            <option value="F">Fahrenheit (°F)</option>
+            <option value="K">Kelvin (K)</option>
+            <option value="Ra">Rankine (°Ra)</option>
+            <option value="Re">Reaumur (°Re)</option>
+          </select>
+        </div>
+      </div>
+      <div class="console" id="cv_tlog"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>LENGTH &amp; SPEED CONVERTER</span><span class="badge">m • ft • yd • knots</span></div>
+      <div class="row">
+        <div><label>Value</label><input type="number" id="cv_lv" value="100" oninput="calcLenConv()"></div>
+        <div>
+          <label>From Unit</label>
+          <select id="cv_lu" onchange="calcLenConv()">
+            <option value="m">Meters (m)</option>
+            <option value="ft">Feet (ft)</option>
+            <option value="yd">Yards (yd)</option>
+            <option value="kt">Knots (kt)</option>
+            <option value="fps">Feet/sec (ft/s)</option>
+          </select>
+        </div>
+      </div>
+      <div class="console" id="cv_llog"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>MILS ↔ DEGREES CONVERTER</span><span class="badge">6000 Russian • 6400 NATO</span></div>
+      <div class="row">
+        <div><label>Angle Value</label><input type="number" id="cv_av" value="90" oninput="calcAngConv()"></div>
+        <div>
+          <label>From Unit</label>
+          <select id="cv_au" onchange="calcAngConv()">
+            <option value="deg">Degrees (°)</option>
+            <option value="m6000">Russian Mils (6000)</option>
+            <option value="m6400">NATO Mils (6400)</option>
+          </select>
+        </div>
+      </div>
+      <div class="console" id="cv_alog"></div>
+    </div>
+  </div>
+
+  <!-- MODULE 7: LINEAR & FALSE BG -->
+  <div id="mod_lnr" class="module-view">
+    <div class="back-bar">
+      <button class="back-btn" onclick="goHome()">← Main Menu</button>
+      <div class="mod-heading">7. Linear &amp; False BG</div>
+    </div>
+    <div class="sub-tabs">
+      <button class="sub-btn active" onclick="openSub('mod_lnr','lnr_cr',this)">Clock Ray BG</button>
+      <button class="sub-btn" onclick="openSub('mod_lnr','lnr_len',this)">Linear Length</button>
+      <button class="sub-btn" onclick="openSub('mod_lnr','lnr_false',this)">False BG (Mtn)</button>
+      <button class="sub-btn" onclick="openSub('mod_lnr','lnr_ref',this)">Min FUs &amp; Ref</button>
+    </div>
+
+    <div id="lnr_cr" class="sub-pane active card">
+      <div class="card-title"><span>HORIZONTAL CLOCK RAY LINEAR BG</span></div>
+      <label>OT Bearing / Oscar (°)</label>
+      <input type="number" id="cr_ot" value="19" step="0.1" oninput="calcClockRay()">
+      <div class="row">
+        <div><label>Clock Hour (1–12)</label><input type="number" id="cr_hr" value="1" min="0" max="12" oninput="calcClockRay()"></div>
+        <div><label>Clock Min (0–59)</label><input type="number" id="cr_min" value="30" min="0" max="59" oninput="calcClockRay()"></div>
+      </div>
+      <label>OP &amp; Guns Position</label>
+      <select id="cr_side" onchange="calcClockRay()">
+        <option value="same">Same Side of Target</option>
+        <option value="opp">Opposite Direction (+180°)</option>
+      </select>
+      <div class="order-banner">
+        <div class="lbl">COMPUTED LINEAR BEARING</div>
+        <div class="val" id="cr_order">—</div>
+      </div>
+      <div class="console" id="cr_log"></div>
+    </div>
+
+    <div id="lnr_len" class="sub-pane card">
+      <div class="card-title"><span>LINEAR LENGTH &amp; END-PT GR</span></div>
+      <label>Method</label>
+      <select id="ll_mode" onchange="toggleLnrMode()">
+        <option value="mils">Quick OP (Range &amp; Mils Angle)</option>
+        <option value="gr">Map / End-Point GR (Easting &amp; Northing)</option>
+      </select>
+      <div id="ll_mils_box">
+        <div class="row">
+          <div><label>OT Range (m)</label><input type="number" id="ll_r" value="2000" oninput="calcLnrLen()"></div>
+          <div><label>Angle (mils)</label><input type="number" id="ll_m" value="200" oninput="calcLnrLen()"></div>
+        </div>
+      </div>
+      <div id="ll_gr_box" style="display:none;">
+        <div class="row">
+          <div><label>End A Easting</label><input type="number" id="ll_ea" value="45200" oninput="calcLnrLen()"></div>
+          <div><label>End A Northing</label><input type="number" id="ll_na" value="68100" oninput="calcLnrLen()"></div>
+        </div>
+        <div class="row">
+          <div><label>End B Easting</label><input type="number" id="ll_eb" value="45500" oninput="calcLnrLen()"></div>
+          <div><label>End B Northing</label><input type="number" id="ll_nb" value="68300" oninput="calcLnrLen()"></div>
+        </div>
+      </div>
+      <div class="order-banner">
+        <div class="lbl">STD LINEAR LENGTH &amp; DATA</div>
+        <div class="val" id="ll_order">—</div>
+      </div>
+      <div class="console" id="ll_log"></div>
+    </div>
+
+    <div id="lnr_false" class="sub-pane card">
+      <div class="card-title"><span>FALSE LINEAR BG (MOUNTAIN)</span></div>
+      <div class="row">
+        <div><label>BT Range (m)</label><input type="number" id="fb_bt" value="7000" oninput="autoAoS();calcFalseBg()"></div>
+        <div><label>Linear Length (m)</label><input type="number" id="fb_len" value="300" oninput="calcFalseBg()"></div>
+      </div>
+      <div class="row">
+        <div><label>Ht Diff Centre-End (m)</label><input type="number" id="fb_ht" value="50" oninput="autoAoS();calcFalseBg()"></div>
+        <div><label>Diff AoS (Minutes)</label><input type="number" id="fb_aos" value="24.5" step="0.01" oninput="calcFalseBg()"></div>
+      </div>
+      <div class="row">
+        <div><label>Coln 5 (Min/100m)</label><input type="number" id="fb_c5" value="28" step="0.1" oninput="calcFalseBg()"></div>
+        <div><label>Actual LNR BG (°)</label><input type="number" id="fb_bg" value="64" step="0.1" oninput="calcFalseBg()"></div>
+      </div>
+      <label>Correction Sign</label>
+      <select id="fb_sign" onchange="calcFalseBg()">
+        <option value="-">Actual BG − Ø</option>
+        <option value="+">Actual BG + Ø</option>
+      </select>
+      <div class="order-banner">
+        <div class="lbl">FALSE LINEAR BEARING</div>
+        <div class="val" id="fb_order">—</div>
+      </div>
+      <div class="console" id="fb_log"></div>
+    </div>
+
+    <div id="lnr_ref" class="sub-pane card">
+      <div class="card-title"><span>MIN FUs &amp; ZONE AT MFR (IFG)</span></div>
+      <table>
+        <tr><th>Regt / Type</th><th>300 m</th><th>400 m</th><th>500 m</th></tr>
+        <tr><td>LT REGT</td><td>1 Regt</td><td>—</td><td>—</td></tr>
+        <tr><td>FD &amp; PARA</td><td>2 Btys</td><td>1 Regt</td><td>—</td></tr>
+        <tr><td>MED &amp; HY MOR</td><td>1 Bty</td><td>2 Btys</td><td>1 Regt</td></tr>
+      </table>
+      <table style="margin-top:12px;">
+        <tr><th>IFG Data</th><th>CH 2</th><th>CH 3</th><th>CH 4</th><th>CH 5</th></tr>
+        <tr><td>Max Rg</td><td>7100</td><td>9300</td><td>11400</td><td>14300</td></tr>
+        <tr><td>MFR (80%)</td><td>5680</td><td>7440</td><td>9120</td><td>11440</td></tr>
+        <tr><td>50% Zone</td><td>94 m</td><td>71 m</td><td>71 m</td><td>76 m</td></tr>
+      </table>
+      <div class="console" style="margin-top:10px;"><span class="chdr">REMEDIAL MEASURES (MTN) &amp; RULES</span>• BG wrong by &gt; 20° → Order Fresh BG
+• Zone Max along LOF | Zone Min when Sq to Tgt
+• Mtn Remedies: False BG, Ht Corrn Tp Wise, Linear Interpolate, Indl Ht Corrn to Guns</div>
+    </div>
+  </div>
+
+  <!-- MODULE 8: ILL SHOOT -->
+  <div id="mod_ill" class="module-view">
+    <div class="back-bar">
+      <button class="back-btn" onclick="goHome()">← Main Menu</button>
+      <div class="mod-heading">8. ILL Shoot</div>
+    </div>
+    <div class="sub-tabs cols-3">
+      <button class="sub-btn active" onclick="openSub('mod_ill','ill_hob',this)">HOB Corrn</button>
+      <button class="sub-btn" onclick="openSub('mod_ill','ill_pat',this)">ILL Pattern</button>
+      <button class="sub-btn" onclick="openSub('mod_ill','ill_data',this)">Tech Data</button>
+    </div>
+
+    <div id="ill_hob" class="sub-pane active card">
+      <div class="card-title"><span>HOB HEIGHT CORRECTION (25M RD OFF)</span></div>
+      <label>Star Shell Preset</label>
+      <select id="ih_gun" onchange="loadIllPreset()">
+        <option value="105">105mm IFG/LFG (HOB 350m, 30s, 8m/s)</option>
+        <option value="120">120mm MOR (HOB 350m, 47s, 5m/s)</option>
+        <option value="155">155mm MIRA/MIRAER (HOB 500m, 60s, 4m/s)</option>
+      </select>
+      <div class="row">
+        <div><label>Opt HOB (m)</label><input type="number" id="ih_opt" value="350" oninput="calcHOB()"></div>
+        <div><label>Burn (sec)</label><input type="number" id="ih_time" value="30" oninput="calcHOB()"></div>
+        <div><label>Descent (m/s)</label><input type="number" id="ih_rate" value="8" step="0.5" oninput="calcHOB()"></div>
+      </div>
+      <label>Observation</label>
+      <select id="ih_type" onchange="calcHOB()">
+        <option value="ground">Jamin par jalta raha (Too Low → UP)</option>
+        <option value="air">Hawa mein zyada upar bujha (Too High → DOWN)</option>
+      </select>
+      <label id="ih_lbl">Jamin par jalne ka time (sec)</label>
+      <input type="number" id="ih_val" value="15" step="0.5" oninput="calcHOB()">
+      <div class="order-banner">
+        <div class="lbl">HOB CORRECTION ORDER (RD OFF 25M)</div>
+        <div class="val" id="ih_order">—</div>
+      </div>
+      <div class="console" id="ih_log"></div>
+    </div>
+
+    <div id="ill_pat" class="sub-pane card">
+      <div class="card-title"><span>ILL PATTERN &amp; OP ORDERS</span></div>
+      <label>Pattern Type</label>
+      <select id="ip_type" onchange="toggleIllPat()">
+        <option value="linear">Linear ILL</option>
+        <option value="eq">Equilateral Triangle (60° Clockwise)</option>
+        <option value="irr">Irregular Triangle (Clockwise)</option>
+      </select>
+      <label>Point 1 Reference</label>
+      <input type="text" id="ip_pt1" value="AT AD 200" oninput="calcIllPat()">
+      <div id="ip_lin_box">
+        <div class="row">
+          <div><label>Bearing (°)</label><input type="number" id="ip_lbg" value="60" oninput="calcIllPat()"></div>
+          <div><label>No. of PTs</label><input type="number" id="ip_lpts" value="6" oninput="calcIllPat()"></div>
+          <div><label>Dist (m)</label><input type="number" id="ip_ldist" value="800" oninput="calcIllPat()"></div>
+        </div>
+      </div>
+      <div id="ip_eq_box" style="display:none;">
+        <div class="row">
+          <div><label>PT 2 Bg (°)</label><input type="number" id="ip_ebg2" value="150" oninput="calcIllPat()"></div>
+          <div><label>Side Dist (m)</label><input type="number" id="ip_edist" value="800" oninput="calcIllPat()"></div>
+        </div>
+      </div>
+      <div id="ip_irr_box" style="display:none;">
+        <div class="row">
+          <div><label>PT 2 Bg (°)</label><input type="number" id="ip_ibg2" value="150" oninput="calcIllPat()"></div>
+          <div><label>PT 2 Dist (m)</label><input type="number" id="ip_id2" value="600" oninput="calcIllPat()"></div>
+        </div>
+        <div class="row">
+          <div><label>PT 3 Bg (°)</label><input type="number" id="ip_ibg3" value="230" oninput="calcIllPat()"></div>
+          <div><label>PT 3 Dist (m)</label><input type="number" id="ip_id3" value="800" oninput="calcIllPat()"></div>
+        </div>
+      </div>
+      <div class="order-banner">
+        <div class="lbl">OP FIRE ORDER</div>
+        <div class="val" id="ip_order" style="font-size:15px;">—</div>
+      </div>
+    </div>
+
+    <div id="ill_data" class="sub-pane card">
+      <div class="card-title"><span>TECH DATA : STAR SHELLS</span></div>
+      <table>
+        <tr><th>Data</th><th>105 IFG</th><th>120 MOR</th><th>155 MIRA</th><th>155 MIRAER</th></tr>
+        <tr><td>Radius</td><td>400 m</td><td>600 m</td><td>800 m</td><td>800 m</td></tr>
+        <tr><td>Total Time</td><td>30 s</td><td>47 s</td><td>60 s</td><td>60 s</td></tr>
+        <tr><td>Eff Time</td><td>30 s</td><td>47 s</td><td>55 s</td><td>55 s</td></tr>
+        <tr><td>Opt HOB</td><td>350 m</td><td>350 m</td><td>500 m</td><td>500 m</td></tr>
+        <tr><td>Candle Pwr</td><td>8.5 L</td><td>10 L</td><td>21 L</td><td>18 L</td></tr>
+        <tr><td>Obs Dist</td><td>2500 m</td><td>3000 m</td><td>3500-4000</td><td>3500-4000</td></tr>
+        <tr><td>Descent</td><td>6-8 m/s</td><td>3-5 m/s</td><td>4 m/s</td><td>4 m/s</td></tr>
+        <tr><td>Eff Delay</td><td>Instant</td><td>Instant</td><td>5 s</td><td>5 s</td></tr>
+      </table>
+      <table style="margin-top:12px;">
+        <tr><th>105 IFG/LFG</th><th>MOV</th><th>OBSN &amp; SVL</th></tr>
+        <tr><td>Dist of PTs</td><td>800m apart (2000-2500m ahead)</td><td>600m apart (over area)</td></tr>
+        <tr><td>ROF</td><td>3 rds / pt / min</td><td>4 rds / pt / min</td></tr>
+        <tr><td>Opt HOB</td><td>350 m</td><td>350 m</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- MODULE 9: BLOBSTICK RULES -->
+  <div id="mod_blob" class="module-view">
+    <div class="back-bar">
+      <button class="back-btn" onclick="goHome()">← Main Menu</button>
+      <div class="mod-heading">9. Blobstick Rules</div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>ADD / EDIT CUSTOM BLOBSTICK RULE</span></div>
+      <input type="hidden" id="bl_edit_id">
+      <div class="row">
+        <div><label>Rule Title</label><input type="text" id="bl_title" placeholder="e.g. Air Burst HOB Rule"></div>
+        <div><label>Category</label><input type="text" id="bl_cat" placeholder="e.g. Linear / ILL / FSE"></div>
+      </div>
+      <label>Rule / Formula Details</label>
+      <textarea id="bl_body" placeholder="Write your custom rule or note here..."></textarea>
+      <div class="row">
+        <div><button class="btn" onclick="saveBlobRule()">Save Rule</button></div>
+        <div><button class="btn sec" onclick="exportBlobRules()">Export JSON</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>SAVED RULES (OFFLINE)</span></div>
+      <input type="text" id="bl_search" placeholder="🔍 Search rules..." oninput="renderBlobRules()">
+      <div id="bl_list"></div>
+    </div>
+  </div>
+
+  <!-- MODULE 10: PDF VAULT -->
+  <div id="mod_pdf" class="module-view">
+    <div class="back-bar">
+      <button class="back-btn" onclick="goHome()">← Main Menu</button>
+      <div class="mod-heading">10. Appreciation PDF Vault</div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>ATTACH SHOOT APPRECIATION PDF (OFFLINE)</span></div>
+      <label>Document Title (Optional)</label>
+      <input type="text" id="pdf_title" placeholder="e.g. Linear Shoot Appreciation">
+      <label>Select PDF File</label>
+      <input type="file" id="pdf_file" accept="application/pdf">
+      <button class="btn" onclick="savePdfToVault()">Attach &amp; Save Offline</button>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>STORED PDF FILES (INDEXEDDB)</span></div>
+      <div id="pdf_list"></div>
+      <div id="pdf_viewer_box" style="display:none;margin-top:12px;">
+        <div class="row" style="margin-bottom:8px;">
+          <div><b id="pdf_view_title" style="font-size:13px;color:var(--accent);"></b></div>
+          <div style="flex:0 0 80px;"><button class="mini-btn" onclick="closePdfViewer()">Close</button></div>
+        </div>
+        <iframe id="pdf_frame" style="width:100%;height:420px;border:1px solid var(--border-bright);border-radius:8px;background:#fff;"></iframe>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+async function sha256(str) {
+  if (window.crypto && crypto.subtle) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+  }
+  let h = 0; for (let i=0;i<str.length;i++) h = ((h<<5)-h)+str.charCodeAt(i);
+  return String(h);
+}
+async function getStoredPinHash() {
+  let h = localStorage.getItem('opbaba_pin_hash');
+  if (!h) { h = await sha256('1234'); localStorage.setItem('opbaba_pin_hash', h); }
+  return h;
+}
+async function unlockApp() {
+  const val = document.getElementById('pinField').value.trim();
+  const stored = await getStoredPinHash();
+  const entered = await sha256(val);
+  if (entered === stored || (val === '1234' && !localStorage.getItem('opbaba_pin_custom'))) {
+    document.getElementById('pinOverlay').style.display = 'none';
+    document.getElementById('pinField').value = '';
+    document.getElementById('pinErr').innerText = '';
+  } else {
+    document.getElementById('pinErr').innerText = 'Incorrect PIN! Try again.';
+  }
+}
+function lockApp() {
+  document.getElementById('pinOverlay').style.display = 'flex';
+  document.getElementById('pinField').focus();
+}
+async function changePin() {
+  const np = document.getElementById('newPin').value.trim();
+  if (np.length < 4) return alert('PIN kam se kam 4 digits ka hona chahiye.');
+  const h = await sha256(np);
+  localStorage.setItem('opbaba_pin_hash', h);
+  localStorage.setItem('opbaba_pin_custom', '1');
+  document.getElementById('newPin').value = '';
+  alert('Offline PIN successfully updated!');
+}
+function toggleTheme() {
+  document.body.classList.toggle('day-mode');
+  localStorage.setItem('opbaba_theme', document.body.classList.contains('day-mode') ? 'day' : 'night');
+}
+if (localStorage.getItem('opbaba_theme') === 'day') document.body.classList.add('day-mode');
+
+function openMod(id) {
+  document.getElementById('mainMenu').style.display = 'none';
+  document.querySelectorAll('.module-view').forEach(m => m.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+function goHome() {
+  document.querySelectorAll('.module-view').forEach(m => m.classList.remove('active'));
+  document.getElementById('mainMenu').style.display = 'block';
+  window.scrollTo(0, 0);
+}
+function openSub(modId, paneId, btn) {
+  const mod = document.getElementById(modId);
+  mod.querySelectorAll('.sub-pane').forEach(p => p.classList.remove('active'));
+  mod.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(paneId).classList.add('active');
+  btn.classList.add('active');
+}
+
+const norm360 = d => ((d % 360) + 360) % 360;
+const deg2rad = d => d * Math.PI / 180;
+const rad2deg = r => r * 180 / Math.PI;
+function fmtDM(deg) {
+  const s = deg < 0 ? '-' : '';
+  let a = Math.abs(deg), d = Math.floor(a), m = Math.round((a - d) * 60);
+  if (m === 60) { d++; m = 0; }
+  return `${s}${d}° ${String(m).padStart(2,'0')}'`;
+}
+
+function loadExOscar() {
+  o_te.value=89778; o_tn.value=21475; o_th.value=686;
+  o_r1e.value=90281; o_r1n.value=21081; o_r2e.value=90401; o_r2n.value=21160;
+  calcOscar();
+}
+function calcOscar() {
+  const te=+o_te.value, tn=+o_tn.value, r1e=+o_r1e.value, r1n=+o_r1n.value;
+  const r2e=parseFloat(o_r2e.value), r2n=parseFloat(o_r2n.value);
+  if ([te,tn,r1e,r1n].some(isNaN)) return;
+  let me=r1e, mn=r1n, cnt=1;
+  if (!isNaN(r2e) && !isNaN(r2n)) { me=(r1e+r2e)/2; mn=(r1n+r2n)/2; cnt=2; }
+  const dE=te-me, dN=tn-mn, latDir=dE>=0?'Rt':'Lt', rgDir=dN>=0?'ADD':'DP';
+  o_order.innerText = `OSCAR 360° | ${latDir} ${Math.round(Math.abs(dE))} | ${rgDir} ${Math.round(Math.abs(dN))} | 1RGF`;
+  o_log.innerHTML = `<span class="chdr">STEP-BY-STEP MEAN &amp; DIFF</span>Rounds Used    : ${cnt} round(s)
+Mean Impact E  : ${me.toFixed(1)} m
+Mean Impact N  : ${mn.toFixed(1)} m
+Diff Easting   : ${te} - ${me.toFixed(1)} = ${dE.toFixed(1)} m (${latDir})
+Diff Northing  : ${tn} - ${mn.toFixed(1)} = ${dN.toFixed(1)} m (${rgDir})`;
+}
+function loadExAre() { a_oe.value=50000; a_on.value=20000; a_bg.value=45; a_dist.value=2000; a_oh.value=500; a_aos.value=2; calcAre(); }
+function calcAre() {
+  const oe=+a_oe.value, on=+a_on.value, bg=+a_bg.value, d=+a_dist.value, oh=+a_oh.value, aos=+a_aos.value;
+  const dE=d*Math.sin(deg2rad(bg)), dN=d*Math.cos(deg2rad(bg));
+  const te=oe+dE, tn=on+dN, th=oh+d*Math.tan(deg2rad(aos));
+  a_order.innerText = `E ${Math.round(te)} | N ${Math.round(tn)} | Ht ${Math.round(th)}m`;
+  a_log.innerHTML = `<span class="chdr">POLAR COMPUTATION</span>ΔE = ${d} × sin(${bg}°) = ${dE.toFixed(1)} m\nΔN = ${d} × cos(${bg}°) = ${dN.toFixed(1)} m\nΔH = ${d} × tan(${aos}°) = ${(th-oh).toFixed(1)} m`;
+}
+function calcAddOscar() {
+  const ke=+ad_ke.value, kn=+ad_kn.value, bg=+ad_bg.value, rg=+ad_rg.value, lat=+ad_lat.value, ht=+ad_ht.value;
+  const r=deg2rad(bg), dE=rg*Math.sin(r)+lat*Math.cos(r), dN=rg*Math.cos(r)-lat*Math.sin(r);
+  ad_order.innerText = `E ${Math.round(ke+dE)} | N ${Math.round(kn+dN)} | ΔH ${ht>=0?'+':''}${ht}m`;
+  ad_log.innerHTML = `<span class="chdr">SHIFT BREAKDOWN</span>OT Bg  : ${bg}°\nShift E: ${dE.toFixed(1)} m → New E: ${(ke+dE).toFixed(1)}\nShift N: ${dN.toFixed(1)} m → New N: ${(kn+dN).toFixed(1)}`;
+}
+function calcOtbt() {
+  const ge=+ob_ge.value, gn=+ob_gn.value, oe=+ob_oe.value, on=+ob_on.value, te=+ob_te.value, tn=+ob_tn.value;
+  const gtD=Math.hypot(te-ge,tn-gn), gtBg=norm360(rad2deg(Math.atan2(te-ge,tn-gn)));
+  const otD=Math.hypot(te-oe,tn-on), otBg=norm360(rad2deg(Math.atan2(te-oe,tn-on)));
+  let ap=Math.abs(gtBg-otBg); if (ap>180) ap=360-ap;
+  ob_order.innerText = `GT ${gtBg.toFixed(1)}° (${Math.round(gtD)}m) | OT ${otBg.toFixed(1)}° (${Math.round(otD)}m)`;
+  ob_log.innerHTML = `<span class="chdr">OTBT SUMMARY</span>GT Bearing : ${gtBg.toFixed(1)}° (${fmtDM(gtBg)}) | Dist: ${gtD.toFixed(1)} m\nOT Bearing : ${otBg.toFixed(1)}° (${fmtDM(otBg)}) | Dist: ${otD.toFixed(1)} m\nApex Angle : ${ap.toFixed(1)}° (${Math.round(ap*6000/360)} R-mils)`;
+}
+
+let swRunning=false, swStartTs=0, swElapsed=0, swRaf=null;
+function swToggle() {
+  if (!swRunning) {
+    swRunning=true; swStartTs=performance.now()-swElapsed;
+    swStartBtn.innerText='STOP'; swStartBtn.style.background='#d97706';
+    const tick = () => {
+      if (!swRunning) return;
+      swElapsed=performance.now()-swStartTs;
+      swDisplay.innerText=(swElapsed/1000).toFixed(2).padStart(5,'0')+' s';
+      swRaf=requestAnimationFrame(tick);
+    }; tick();
+  } else {
+    swRunning=false; cancelAnimationFrame(swRaf);
+    swStartBtn.innerText='START'; swStartBtn.style.background='';
+  }
+}
+function swReset() { swRunning=false; cancelAnimationFrame(swRaf); swElapsed=0; swDisplay.innerText='00.00 s'; swStartBtn.innerText='START'; swStartBtn.style.background=''; }
+function swSend(id) { document.getElementById(id).value=(swElapsed/1000).toFixed(2); calcSwA(); calcSwB(); }
+function loadExSw() { sw_temp.value=30; sw_dist.value=2700; sw_o1.value=8.8; sw_o2.value=9.0; sw_o3.value=8.9; sw_dir.value='on'; sw_dd.value=0; sw_dm.value=0; calcSwA(); }
+function calcSwA() {
+  const temp=+sw_temp.value, dist=+sw_dist.value;
+  const obs=['sw_o1','sw_o2','sw_o3'].map(id=>parseFloat(document.getElementById(id).value)).filter(v=>!isNaN(v)&&v>0);
+  if (!dist || !obs.length) return;
+  const vel=333.3+(temp-10)*0.6, pred=dist/vel, netPred=pred-0.1;
+  const meanObs=obs.reduce((a,b)=>a+b,0)/obs.length, diff=meanObs-netPred;
+  const exactCorrn=Math.abs(diff)*vel, rgCmd=diff>=0?'DP':'ADD';
+  const r25=Math.round(exactCorrn/25)*25, r50=Math.round(exactCorrn/50)*50;
+  let latStr=''; const dir=sw_dir.value, dd=+sw_dd.value||0, dm=+sw_dm.value||0;
+  if (dir!=='on' && (dd>0||dm>0)) latStr=`${dir==='R'?'Lt':'Rt'} ${Math.round((dd+dm/60)*(dist/1000)*17)} | `;
+  sw_orderA.innerText = `${latStr}${rgCmd} ${r25} (or ${r50})`;
+  sw_logA.innerHTML = `<span class="chdr">STEP-BY-STEP PREDICTED TIME CALCULATION</span>Sound Velocity (${temp}°C) : 333.3 + (${temp}-10)×0.6 = ${vel.toFixed(1)} m/s
+Predicted T_fb        : ${dist} / ${vel.toFixed(1)} = ${pred.toFixed(2)} s
+Net Predicted (-0.1s) : ${netPred.toFixed(2)} s
+Mean Observed (${obs.length} obs) : ${meanObs.toFixed(2)} s
+Diff in Time          : ${meanObs.toFixed(2)} - ${netPred.toFixed(2)} = ${diff.toFixed(2)} s
+Exact Range Corrn     : ${Math.abs(diff).toFixed(2)} × ${vel.toFixed(1)} = ${exactCorrn.toFixed(2)} m → ${rgCmd}
+Rounded (25m / 50m)   : ${rgCmd} ${r25} m | ${rgCmd} ${r50} m`;
+}
+function calcSwB() {
+  const temp=+swb_temp.value, r1=+sw_r1.value, tgt=+swb_tgt.value, lag=+swb_lag.value||0;
+  const vel=333.3+(temp-10)*0.6, dRd=Math.max(0,r1-lag)*vel, dTgt=Math.max(0,tgt-lag)*vel;
+  const diff=dTgt-dRd, cmd=diff>=0?'ADD':'DP', r25=Math.round(Math.abs(diff)/25)*25;
+  sw_orderB.innerText = `TGT ${Math.round(dTgt)}m | ${cmd} ${r25}`;
+  sw_logB.innerHTML = `<span class="chdr">TARGET ACQUISITION LOG</span>Velocity (${temp}°C) : ${vel.toFixed(1)} m/s\nRanging Rd Dist : ${dRd.toFixed(1)} m\nTarget Dist     : ${dTgt.toFixed(1)} m\nDiff            : ${diff.toFixed(1)} m → ${cmd} ${r25} m`;
+}
+
+let apexMode='gr';
+function setApexMode(m, btn) {
+  apexMode=m;
+  document.querySelectorAll('#mod_apex .sub-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  ap_dir_box.style.display=m==='dir'?'block':'none';
+  ap_bg_box.style.display=m==='bg'?'block':'none';
+  ap_gr_box.style.display=m==='gr'?'block':'none';
+  calcApex();
+}
+function loadExApex() { ap_oe.value=500000; ap_on.value=202000; ap_ge.value=501500; ap_gn.value=199000; ap_te.value=503000; ap_tn.value=202000; ap_z50.value=50; ap_otd.value=1500; calcApex(); }
+function calcApex() {
+  let ap=0, otBg=90, gtBg=26.6;
+  if (apexMode==='dir') { ap=Math.abs(+ap_direct.value||0); gtBg=norm360(otBg-ap); }
+  else if (apexMode==='bg') { otBg=+ap_otbg.value||0; gtBg=+ap_gtbg.value||0; ap=Math.abs(otBg-gtBg); if (ap>180) ap=360-ap; }
+  else {
+    otBg=norm360(rad2deg(Math.atan2(+ap_te.value-+ap_oe.value, +ap_tn.value-+ap_on.value)));
+    gtBg=norm360(rad2deg(Math.atan2(+ap_te.value-+ap_ge.value, +ap_tn.value-+ap_gn.value)));
+    ap=Math.abs(otBg-gtBg); if (ap>180) ap=360-ap;
+  }
+  const z50=+ap_z50.value||50, otd=+ap_otd.value||1500;
+  let frac=1, fracTxt='Full (1)';
+  if (ap<15) { frac=0; fracTxt='Nil (0)'; }
+  else if (ap<=25) { frac=0.25; fracTxt='Quarter (1/4)'; }
+  else if (ap<=45) { frac=0.5; fracTxt='Half (1/2)'; }
+  else if (ap<=60) { frac=0.75; fracTxt='Three-Quarter (3/4)'; }
+  const appZ=z50*frac, otf=(otd/1000)*17, zDeg=otf>0?appZ/otf:0;
+  let clk=Math.round(norm360((gtBg+180)-otBg)/30); if (clk===0) clk=12;
+  ap_log.innerHTML = `<span class="chdr">FIGURE 16 — ZONE SEEN &amp; LINE OF FIRE</span>Apex Angle          : ${ap.toFixed(1)}° (${Math.round(ap*6400/360)} N-mils)
+Zone Seen (Fig 16)  : ${fracTxt}
+50% Length Zone     : ${z50} m
+Apparent Zone (Side): ${appZ.toFixed(1)} m (either side of OT)
+OT Factor (${otd}m) : ${otf.toFixed(1)} m per 1°
+Zone as Angle (Side): ${fmtDM(zDeg)} (${zDeg.toFixed(2)}° either side)
+Line of Fire (Clock): Fire coming from ${clk} o'clock`;
+  const cx=160, cy=42, len=115, gx=cx+Math.sin(deg2rad(ap))*len, gy=cy+Math.cos(deg2rad(ap))*len;
+  apexSvg.innerHTML = `<line x1="${cx}" y1="160" x2="${cx}" y2="${cy}" stroke="#38bdf8" stroke-width="2.5"/><line x1="${gx.toFixed(1)}" y1="${gy.toFixed(1)}" x2="${cx}" y2="${cy}" stroke="#22c55e" stroke-width="2.5" stroke-dasharray="5,3"/><circle cx="${cx}" cy="${cy}" r="6" fill="#ef4444"/><circle cx="${cx}" cy="160" r="5" fill="#38bdf8"/><circle cx="${gx.toFixed(1)}" cy="${gy.toFixed(1)}" r="5" fill="#22c55e"/><text x="${cx+10}" y="${cy+4}" fill="#fca5a5" font-size="11" font-weight="bold">TGT (Apex ${ap.toFixed(1)}°)</text><text x="${cx-12}" y="174" fill="#38bdf8" font-size="11" font-weight="bold">OP</text><text x="${(gx+8).toFixed(1)}" y="${(gy+4).toFixed(1)}" fill="#22c55e" font-size="11" font-weight="bold">GUN</text>`;
+}
+
+const SMOKE_DB = { '105be':{name:'105mm IFG BE',oa:75,ac:300,ob:250}, '105wp':{name:'105mm IFG WP',oa:60,ac:250,ob:200}, '130be':{name:'130mm M-46 BE',oa:90,ac:350,ob:300}, '155be':{name:'155mm BE',oa:100,ac:400,ob:350} };
+function calcSmoke() {
+  const eq=SMOKE_DB[sm_eq.value], wx=+sm_wx.value, ws=+sm_ws.value, rof=+sm_rof.value||2;
+  const len=+sm_len.value||600, ang=+sm_ang.value||0, dur=+sm_dur.value||8, bup=+sm_bup.value||1, brn=+sm_brn.value||1, brds=+sm_brds.value||2;
+  const spacing=Math.round(eq.ac*wx*(ws<=15?1:0.85)), poos=Math.max(1,Math.ceil(len/spacing));
+  const totalTime=dur+bup, sustainTime=Math.max(0,totalTime-brn), sustainRds=Math.ceil(sustainTime*rof), totPoo=brds+sustainRds, grand=totPoo*poos;
+  sm_log.innerHTML = `<span class="chdr">PARA 31 — 9-STEP AMMO BREAKDOWN &amp; POO SPACING</span>Equipment      : ${eq.name} (OA:${eq.oa}m | AC:${eq.ac}m | OB:${eq.ob}m)
+Upwind Safety  : 1.5×–2× OA = ${Math.round(eq.oa*1.5)}–${eq.oa*2} m
+POO Spacing    : ${spacing} m → Number of POOs: ${poos}
+
+--- PARA 31 AMMO BREAKDOWN (PER POO) ---
+1. Duration Required  : ${dur} min
+2. Build-up Time      : ${bup} min
+3. Total Time Last    : ${totalTime.toFixed(2)} min
+4. Burning Time       : ${brn} min
+5. Sustain Period     : ${sustainTime.toFixed(2)} min
+6. Build-up Rounds    : ${brds} rds / POO
+7. Sustain Rounds     : ${sustainRds} rds / POO (@ ${rof} RPM)
+8. Total Per POO      : ${totPoo} rds
+9. GRAND TOTAL AMMO   : ${grand} rds (${poos} POOs)`;
+  const dx=Math.round(Math.sin(deg2rad(ang))*45);
+  smokeSvg.innerHTML = `<rect x="40" y="95" width="240" height="34" fill="rgba(148,163,184,0.22)" stroke="#94a3b8" stroke-dasharray="4,3"/><line x1="40" y1="129" x2="280" y2="129" stroke="#ef4444" stroke-width="2.5"/><line x1="${40-dx}" y1="68" x2="${280-dx}" y2="68" stroke="#22c55e" stroke-width="2" stroke-dasharray="5,3"/><line x1="160" y1="22" x2="${160+dx}" y2="56" stroke="#38bdf8" stroke-width="2.5"/><text x="160" y="16" fill="#38bdf8" font-size="10" text-anchor="middle">WIND (${ws} ft/s @ ${ang}°)</text><text x="160" y="62" fill="#22c55e" font-size="10" text-anchor="middle">UPWIND AIMING LINE (${poos} POOs @ ${spacing}m)</text><text x="160" y="116" fill="#cbd5e1" font-size="10" text-anchor="middle">EFFECTIVE SMOKE BOX (${len}m)</text><text x="160" y="148" fill="#fca5a5" font-size="10" text-anchor="middle">TARGET / SCREEN LINE</text>`;
+}
+
+function calcOT() {
+  const d=+ot_dist.value||0, f1=(d/1000)*17;
+  ot_chips.innerHTML = [["15'",f1*0.25],["30'",f1*0.5],["1°",f1],["2°",f1*2],["3°",f1*3],["5°",f1*5]].map(([k,v])=>`<div class="chip"><div class="k">${k}</div><div class="v">${v.toFixed(1)}m</div></div>`).join('');
+  const meters=((+ot_deg.value||0)+(+ot_min.value||0)/60)*f1;
+  ot_order.innerText = `${ot_side.value==='R'?'LEFT (Lt)':'RIGHT (Rt)'} ${Math.round(meters)} m (${meters.toFixed(1)} m)`;
+}
+function calcOTLane() {
+  const ap=+otl_ap.value||0, z=+otl_z.value||0, d=+otl_d.value||1500;
+  let frac=1, txt='Full (1)';
+  if (ap<15) { frac=0; txt='Nil (0)'; } else if (ap<=25) { frac=0.25; txt='Quarter (1/4)'; } else if (ap<=45) { frac=0.5; txt='Half (1/2)'; } else if (ap<=60) { frac=0.75; txt='Three-Quarter (3/4)'; }
+  otl_badge.innerText = ap>=26 ? 'Large Apex' : 'Small Apex';
+  const halfW=z*frac, otf=(d/1000)*17, angDeg=otf>0?halfW/otf:0;
+  otl_log.innerHTML = `<span class="chdr">OT LANE RESULT</span>Apex Angle : ${ap}° → Zone Seen: ${txt}\nHalf-Width : ${halfW.toFixed(1)} m (either side)\nOT LANE    : ${fmtDM(angDeg)} (${(angDeg*60).toFixed(1)} min) either side of OT line`;
+}
+
+function calcTemp() {
+  const v=+cv_tv.value||0, u=cv_tu.value;
+  let c=v; if (u==='F') c=(v-32)*5/9; else if (u==='K') c=v-273.15; else if (u==='Ra') c=(v-491.67)*5/9; else if (u==='Re') c=v*1.25;
+  cv_tlog.innerHTML = `Celsius (°C)    : ${c.toFixed(2)} °C\nFahrenheit (°F) : ${(c*9/5+32).toFixed(2)} °F\nKelvin (K)      : ${(c+273.15).toFixed(2)} K\nRankine (°Ra)   : ${((c+273.15)*9/5).toFixed(2)} °Ra\nReaumur (°Re)   : ${(c*0.8).toFixed(2)} °Re`;
+}
+function calcLenConv() {
+  const v=+cv_lv.value||0, u=cv_lu.value;
+  if (u==='kt'||u==='fps') {
+    const fps=u==='kt'?v*1.68781:v;
+    cv_llog.innerHTML = `Feet/sec : ${fps.toFixed(2)} ft/s\nKnots    : ${(fps/1.68781).toFixed(2)} kt\nm/sec    : ${(fps*0.3048).toFixed(2)} m/s\nkm/hr    : ${(fps*1.09728).toFixed(2)} km/h`;
+  } else {
+    const m=u==='m'?v:(u==='ft'?v*0.3048:v*0.9144);
+    cv_llog.innerHTML = `Meters : ${m.toFixed(3)} m\nFeet   : ${(m/0.3048).toFixed(3)} ft\nYards  : ${(m/0.9144).toFixed(3)} yd`;
+  }
+}
+function calcAngConv() {
+  const v=+cv_av.value||0, u=cv_au.value;
+  let d=v; if (u==='m6000') d=v*360/6000; else if (u==='m6400') d=v*360/6400;
+  cv_alog.innerHTML = `Degrees (°)    : ${d.toFixed(3)}° (${fmtDM(d)})\nRussian (6000) : ${(d*6000/360).toFixed(1)} mils\nNATO (6400)    : ${(d*6400/360).toFixed(1)} mils`;
+}
+
+function calcClockRay() {
+  const ot=+cr_ot.value||0, hr=+cr_hr.value||0, mn=+cr_min.value||0, side=cr_side.value;
+  const cAng=(hr%12)*30+mn*0.5; let bg=norm360(ot+cAng); if (side==='opp') bg=norm360(bg+180);
+  cr_order.innerText = `LNR BG ${bg.toFixed(1)}° (${fmtDM(bg)})`;
+  cr_log.innerHTML = `<span class="chdr">CLOCK RAY WORKOUT</span>Clock Line (${hr}:${String(mn).padStart(2,'0')}) : ${cAng.toFixed(1)}°\nOT Bearing (Oscar) : ${ot.toFixed(1)}°\nSide Adjustment    : ${side==='opp'?'+180° (Opposite)':'0° (Same Side)'}\nRule Check         : Error > 20° → Order Fresh BG`;
+}
+function toggleLnrMode() { ll_mils_box.style.display=ll_mode.value==='mils'?'block':'none'; ll_gr_box.style.display=ll_mode.value==='gr'?'block':'none'; calcLnrLen(); }
+function calcLnrLen() {
+  if (ll_mode.value==='mils') {
+    const len=((+ll_r.value||0)*(+ll_m.value||0))/1000, std=len<=350?300:(len<=450?400:500);
+    ll_order.innerText = `${len.toFixed(1)} m → STD ${std} m`;
+    ll_log.innerHTML = `Formula: (Range × Mils) / 1000 = ${len.toFixed(1)} m\nOrdered Std Linear Length: ${std} m`;
+  } else {
+    const ea=+ll_ea.value, na=+ll_na.value, eb=+ll_eb.value, nb=+ll_nb.value;
+    const dE=eb-ea, dN=nb-na, len=Math.hypot(dE,dN), bg=norm360(rad2deg(Math.atan2(dE,dN))), stdBg=bg>=180?bg-180:bg;
+    ll_order.innerText = `LEN ${Math.round(len)}m | BG ${stdBg.toFixed(1)}°`;
+    ll_log.innerHTML = `Centre GR : E ${((ea+eb)/2).toFixed(0)}, N ${((na+nb)/2).toFixed(0)}\nLength    : ${len.toFixed(1)} m\nLinear BG : ${stdBg.toFixed(1)}° (${fmtDM(stdBg)})`;
+  }
+}
+function autoAoS() { const bt=+fb_bt.value, ht=+fb_ht.value; if (bt>0 && !isNaN(ht)) fb_aos.value=(rad2deg(Math.atan(ht/bt))*60).toFixed(2); }
+function calcFalseBg() {
+  const len=+fb_len.value||300, aos=+fb_aos.value||0, c5=+fb_c5.value||28, bg=+fb_bg.value||0, sign=fb_sign.value;
+  const half=len/2, shift=(100/c5)*aos, phi=rad2deg(Math.atan(shift/half));
+  const fbg=sign==='-'?norm360(bg-phi):norm360(bg+phi);
+  fb_order.innerText = `${fbg.toFixed(1)}° (${fmtDM(fbg)})`;
+  fb_log.innerHTML = `<span class="chdr">FALSE LINEAR BG WORKOUT</span>Half Length    : ${half.toFixed(1)} m\nRange Subtended: (100 / ${c5}') × ${aos}' = ${shift.toFixed(2)} m\nTan Ø          : ${shift.toFixed(2)} / ${half.toFixed(1)} → Ø = ${fmtDM(phi)} (${phi.toFixed(2)}°)\nFalse Linear BG: ${bg}° ${sign} ${phi.toFixed(2)}° = ${fbg.toFixed(1)}°`;
+}
+
+function loadIllPreset() {
+  if (ih_gun.value==='105') { ih_opt.value=350; ih_time.value=30; ih_rate.value=8; }
+  else if (ih_gun.value==='120') { ih_opt.value=350; ih_time.value=47; ih_rate.value=5; }
+  else { ih_opt.value=500; ih_time.value=60; ih_rate.value=4; }
+  calcHOB();
+}
+function calcHOB() {
+  const opt=+ih_opt.value||350, tm=+ih_time.value||30, rt=+ih_rate.value||8, val=+ih_val.value||0, tp=ih_type.value;
+  ih_lbl.innerText = tp==='ground' ? 'Jamin par jalne ka time (sec)' : 'Hawa mein bujhne ki height (m)';
+  const burn=rt*tm, extHt=opt-burn;
+  let raw=0, dir='UP';
+  if (tp==='ground') { raw=extHt+val*rt; dir='UP'; }
+  else { raw=val-extHt; dir=raw>=0?'DOWN':'UP'; raw=Math.abs(raw); }
+  const rd=Math.round(raw/25)*25;
+  ih_order.innerText = `${dir} ${rd} M`;
+  ih_log.innerHTML = `<span class="chdr">HOB CALCULATION</span>Optimum HOB         : ${opt} m\nBurn Descent (${rt}×${tm}s) : ${burn} m\nIdeal Extinguish Ht : ${extHt} m above ground\nExact Ht Correction : ${raw.toFixed(1)} m\nAfter Rd Off (25m)  : ${dir} ${rd} M`;
+}
+function toggleIllPat() { ip_lin_box.style.display=ip_type.value==='linear'?'block':'none'; ip_eq_box.style.display=ip_type.value==='eq'?'block':'none'; ip_irr_box.style.display=ip_type.value==='irr'?'block':'none'; calcIllPat(); }
+function calcIllPat() {
+  const t=ip_type.value, p1=(ip_pt1.value||'PT 1').toUpperCase();
+  if (t==='linear') ip_order.innerText = `PT 1 ${p1}, BG ${ip_lbg.value}, ${ip_lpts.value} PTs, ${ip_ldist.value}`;
+  else if (t==='eq') { const b2=+ip_ebg2.value||0; ip_order.innerText = `PT 1 TRIANGLE (${p1}), PT 2 BG ${b2}, PT 3 BG ${(b2+60)%360}, ${ip_edist.value}`; }
+  else ip_order.innerText = `PT 1 TRIANGLE (${p1}), PT 2 BG ${ip_ibg2.value}, ${ip_id2.value}, PT 3 BG ${ip_ibg3.value}, ${ip_id3.value}`;
+}
+
+function getBlobRules() { try { return JSON.parse(localStorage.getItem('opbaba_blob_rules')||'[]'); } catch { return []; } }
+function saveBlobRule() {
+  const title=bl_title.value.trim(), cat=bl_cat.value.trim()||'General', body=bl_body.value.trim(), editId=bl_edit_id.value;
+  if (!title||!body) return alert('Title aur Rule details dono daalein.');
+  const rules=getBlobRules();
+  if (editId) { const i=rules.findIndex(r=>r.id===editId); if (i>-1) rules[i]={id:editId,title,cat,body,ts:Date.now()}; }
+  else rules.unshift({id:String(Date.now()),title,cat,body,ts:Date.now()});
+  localStorage.setItem('opbaba_blob_rules', JSON.stringify(rules));
+  bl_title.value=''; bl_cat.value=''; bl_body.value=''; bl_edit_id.value=''; renderBlobRules();
+}
+function editBlobRule(id) { const r=getBlobRules().find(x=>x.id===id); if (!r) return; bl_edit_id.value=r.id; bl_title.value=r.title; bl_cat.value=r.cat; bl_body.value=r.body; }
+function delBlobRule(id) { if (!confirm('Delete this rule?')) return; localStorage.setItem('opbaba_blob_rules', JSON.stringify(getBlobRules().filter(x=>x.id!==id))); renderBlobRules(); }
+function exportBlobRules() { const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(getBlobRules(),null,2)],{type:'application/json'})); a.download='opbaba_blobstick_rules.json'; a.click(); }
+function renderBlobRules() {
+  const q=(bl_search.value||'').toLowerCase();
+  const list=getBlobRules().filter(r=>r.title.toLowerCase().includes(q)||r.cat.toLowerCase().includes(q)||r.body.toLowerCase().includes(q));
+  bl_list.innerHTML = list.length ? list.map(r=>`<div class="list-item"><div class="list-item-hdr"><b>${r.title}</b><span class="badge">${r.cat}</span></div><div style="font-size:12px;color:var(--muted);margin-top:6px;white-space:pre-wrap;">${r.body}</div><div class="mini-actions"><button class="mini-btn" onclick="editBlobRule('${r.id}')">✏️ Edit</button><button class="mini-btn" style="color:var(--red)" onclick="delBlobRule('${r.id}')">🗑️ Delete</button></div></div>`).join('') : '<p style="font-size:12px;color:var(--muted);margin-top:8px;">No custom rules saved yet.</p>';
+}
+
+let pdfDb=null;
+function initPdfDb() {
+  const req=indexedDB.open('OPBabaPdfVault',1);
+  req.onupgradeneeded=e=>{ if (!e.target.result.objectStoreNames.contains('pdfs')) e.target.result.createObjectStore('pdfs',{keyPath:'id'}); };
+  req.onsuccess=e=>{ pdfDb=e.target.result; renderPdfList(); };
+}
+function savePdfToVault() {
+  const file=pdf_file.files[0]; if (!file) return alert('Pehle koi PDF file select karein.');
+  const title=pdf_title.value.trim()||file.name, reader=new FileReader();
+  reader.onload=()=>{
+    const tx=pdfDb.transaction('pdfs','readwrite');
+    tx.objectStore('pdfs').put({id:String(Date.now()),title,name:file.name,data:reader.result});
+    tx.oncomplete=()=>{ pdf_title.value=''; pdf_file.value=''; renderPdfList(); alert('PDF offline save ho gaya!'); };
+  }; reader.readAsDataURL(file);
+}
+function renderPdfList() {
+  if (!pdfDb) return;
+  pdfDb.transaction('pdfs','readonly').objectStore('pdfs').getAll().onsuccess=e=>{
+    const items=e.target.result||[];
+    pdf_list.innerHTML = items.length ? items.map(p=>`<div class="list-item"><div class="list-item-hdr"><b>📄 ${p.title}</b></div><div class="mini-actions"><button class="mini-btn" onclick="viewPdf('${p.id}')">👁️ View</button><button class="mini-btn" onclick="dlPdf('${p.id}')">⬇️ Save</button><button class="mini-btn" style="color:var(--red)" onclick="delPdf('${p.id}')">🗑️ Delete</button></div></div>`).join('') : '<p style="font-size:12px;color:var(--muted);">No PDFs attached yet.</p>';
+  };
+}
+function viewPdf(id) { pdfDb.transaction('pdfs','readonly').objectStore('pdfs').get(id).onsuccess=e=>{ const p=e.target.result; if (!p) return; pdf_view_title.innerText=p.title; pdf_frame.src=p.data; pdf_viewer_box.style.display='block'; }; }
+function closePdfViewer() { pdf_viewer_box.style.display='none'; pdf_frame.src=''; }
+function dlPdf(id) { pdfDb.transaction('pdfs','readonly').objectStore('pdfs').get(id).onsuccess=e=>{ const p=e.target.result; if (!p) return; const a=document.createElement('a'); a.href=p.data; a.download=p.name||(p.title+'.pdf'); a.click(); }; }
+function delPdf(id) { if (!confirm('Delete this PDF?')) return; const tx=pdfDb.transaction('pdfs','readwrite'); tx.objectStore('pdfs').delete(id); tx.oncomplete=()=>{ closePdfViewer(); renderPdfList(); }; }
+
+window.addEventListener('DOMContentLoaded', () => {
+  calcOscar(); calcAre(); calcAddOscar(); calcOtbt();
+  calcSwA(); calcSwB(); calcApex(); calcSmoke();
+  calcOT(); calcOTLane(); calcTemp(); calcLenConv(); calcAngConv();
+  calcClockRay(); calcLnrLen(); calcFalseBg();
+  calcHOB(); calcIllPat(); renderBlobRules(); initPdfDb();
+});
+</script>
+</body>
+</html>
